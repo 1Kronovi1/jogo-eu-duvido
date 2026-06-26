@@ -13,10 +13,12 @@ interface TemaScreenProps {
 export function TemaScreen({ tema, onFimDoTempo, onReiniciar }: TemaScreenProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-6 text-center">
-      <span className="text-sm uppercase tracking-widest text-muted-foreground">
+      <span className="text-sm uppercase tracking-[0.3em] text-muted-foreground">
         Tema revelado
       </span>
-      <h1 className="text-4xl font-bold">{tema.tema}</h1>
+      <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
+        {tema.tema}
+      </h1>
       <Timer segundos={30} onFim={onFimDoTempo} />
       <Button variant="outline" onClick={onReiniciar}>
         Reiniciar jogo

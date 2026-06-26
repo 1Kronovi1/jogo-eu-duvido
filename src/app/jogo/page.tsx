@@ -30,21 +30,23 @@ export default function JogoPage() {
   if (!temaAtual) return null;
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      {etapa === "categoria" && (
-        <CategoriaScreen
-          tema={temaAtual}
-          onRevelar={() => setEtapa("tema")}
-        />
-      )}
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 text-foreground">
+      <div className="w-full max-w-2xl rounded-3xl border border-border bg-card/80 p-8 shadow-2xl shadow-black/20 backdrop-blur">
+        {etapa === "categoria" && (
+          <CategoriaScreen
+            tema={temaAtual}
+            onRevelar={() => setEtapa("tema")}
+          />
+        )}
 
-      {etapa === "tema" && (
-        <TemaScreen
-          tema={temaAtual}
-          onFimDoTempo={handleFimDoTempo}
-          onReiniciar={handleReiniciar}
-        />
-      )}
+        {etapa === "tema" && (
+          <TemaScreen
+            tema={temaAtual}
+            onFimDoTempo={handleFimDoTempo}
+            onReiniciar={handleReiniciar}
+          />
+        )}
+      </div>
     </main>
   );
 }
