@@ -4,7 +4,12 @@ import {
   duplaDaVez,
   validarConfig,
   vencedoras,
+  revelarTema,
+  iniciarTimer,
+  fimDoTempo,
+  marcarPonto,
 } from "@/app/lib/partida";
+import { temas } from "@/app/data/temas";
 
 describe("validarConfig", () => {
   it("mantém valores dentro dos limites", () => {
@@ -63,5 +68,49 @@ describe("vencedoras", () => {
       pontos: [2, 2, 0],
     };
     expect(vencedoras(partida)).toEqual([1, 2]);
+  });
+});
+
+describe("revelarTema", () => {
+  it("sorteia um tema inédito e vai para a etapa tema", () => {
+    const partida = revelarTema(criarPartida({ quantidadeDuplas: 2, totalRodadas: 2 }));
+    expect(partida.etapa).toBe("tema");
+    expect(partida.temaAtualId).not.toBeNull();
+    expect(partida.temasUsados).toEqual([partida.temaAtualId]);
+  });
+
+  it("zera a lista de usados quando o banco esgota", () => {
+    const base = criarPartida({ quantidadeDuplas: 2, totalRodadas: 2 });
+    const esgotada = { ...base, temasUsados: temas.map((t) => t.id) };
+    const partida = revelarTema(esgotada);
+    expect(partida.temasUsados).toEqual([partida.temaAtualId]);
+  });
+});
+
+describe("iniciarTimer / fimDoTempo", () => {
+  it("avança tema → timer → pontuacao", () => {
+    let partida = revelarTema(criarPartida({ quantidadeDuplas: 2, totalRodadas: 2 }));
+    partida = iniciarTimer(partida);
+    expect(partida.etapa).toBe("timer");
+    partida = fimDoTempo(partida);
+    expect(partida.etapa).toBe("pontuacao");
+  });
+});
+
+describe("marcarPonto", () => {
+  it("soma 1 ponto à dupla marcada e volta para a próxima rodada", () => {
+    const base = criarPartida({ quantidadeDuplas: 2, totalRodadas: 2 });
+    const partida = marcarPonto({ ...base, etapa: "pontuacao" }, 2);
+    expect(partida.pontos).toEqual([0, 1]);
+    expect(partida.rodadaAtual).toBe(2);
+    expect(partida.etapa).toBe("rodada");
+    expect(partida.temaAtualId).toBeNull();
+  });
+
+  it("na última rodada vai para o placar", () => {
+    const base = criarPartida({ quantidadeDuplas: 2, totalRodadas: 1 });
+    const partida = marcarPonto({ ...base, etapa: "pontuacao" }, 1);
+    expect(partida.etapa).toBe("placar");
+    expect(partida.pontos).toEqual([1, 0]);
   });
 });

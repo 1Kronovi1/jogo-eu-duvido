@@ -1,4 +1,5 @@
 import { ConfigPartida, LIMITES, PartidaDuplas } from "@/app/types/partida";
+import { sortearTemaExcluindo, temas } from "@/app/data/temas";
 
 function limitar(valor: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(valor)));
@@ -44,4 +45,40 @@ export function vencedoras(partida: PartidaDuplas): number[] {
     .map((pontos, indice) => ({ pontos, dupla: indice + 1 }))
     .filter((d) => d.pontos === maior)
     .map((d) => d.dupla);
+}
+
+export function revelarTema(partida: PartidaDuplas): PartidaDuplas {
+  const esgotou = partida.temasUsados.length >= temas.length;
+  const usados = esgotou ? [] : partida.temasUsados;
+  const tema = sortearTemaExcluindo(usados);
+  return {
+    ...partida,
+    temaAtualId: tema.id,
+    temasUsados: [...usados, tema.id],
+    etapa: "tema",
+  };
+}
+
+export function iniciarTimer(partida: PartidaDuplas): PartidaDuplas {
+  return { ...partida, etapa: "timer" };
+}
+
+export function fimDoTempo(partida: PartidaDuplas): PartidaDuplas {
+  return { ...partida, etapa: "pontuacao" };
+}
+
+export function marcarPonto(partida: PartidaDuplas, dupla: number): PartidaDuplas {
+  const pontos = partida.pontos.map((p, indice) =>
+    indice + 1 === dupla ? p + 1 : p
+  );
+  if (partida.rodadaAtual < partida.config.totalRodadas) {
+    return {
+      ...partida,
+      pontos,
+      rodadaAtual: partida.rodadaAtual + 1,
+      temaAtualId: null,
+      etapa: "rodada",
+    };
+  }
+  return { ...partida, pontos, temaAtualId: null, etapa: "placar" };
 }
