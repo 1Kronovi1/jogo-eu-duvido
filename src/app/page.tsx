@@ -11,9 +11,12 @@ export default function Home() {
             O objetivo aqui é duvidar da capacidade do seu amigo.
           </p>
         </div>
-        <div className="mt-8">
+        <div className="mt-8 flex flex-col items-center gap-3">
           <Button asChild size="lg">
-            <Link href="/jogo">Jogar</Link>
+            <Link href="/jogo">Modo Clássico</Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary">
+            <Link href="/duplas">Modo Duplas</Link>
           </Button>
         </div>
       </div>
