@@ -329,3 +329,15 @@ export function sortearTema(): Tema {
   const index = Math.floor(Math.random() * temas.length);
   return temas[index];
 }
+
+export function sortearTemaExcluindo(idsUsados: number[]): Tema {
+  const disponiveis = temas.filter((t) => !idsUsados.includes(t.id));
+  const banco = disponiveis.length > 0 ? disponiveis : temas;
+  const index = Math.floor(Math.random() * banco.length);
+  return banco[index];
+}
+
+export function temaPorId(id: number | null): Tema | null {
+  if (id === null) return null;
+  return temas.find((t) => t.id === id) ?? null;
+}
