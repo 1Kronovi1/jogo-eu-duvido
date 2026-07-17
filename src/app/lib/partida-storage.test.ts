@@ -48,4 +48,12 @@ describe("partida-storage", () => {
     limparPartida();
     expect(carregarPartida()).toBeNull();
   });
+
+  it("é seguro fora do browser (localStorage indefinido)", () => {
+    vi.stubGlobal("localStorage", undefined);
+    const partida = criarPartida({ quantidadeDuplas: 2, totalRodadas: 6 });
+    expect(carregarPartida()).toBeNull();
+    expect(() => salvarPartida(partida)).not.toThrow();
+    expect(() => limparPartida()).not.toThrow();
+  });
 });
